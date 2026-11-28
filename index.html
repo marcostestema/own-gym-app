@@ -272,7 +272,7 @@
   @keyframes sheet-in{from{transform:translateY(16px); opacity:0;} to{transform:translateY(0); opacity:1;}}
   .sheet h3{margin:0 0 4px; font-size:17px;}
   .sheet p{margin:0 0 16px; color:var(--text-muted); font-size:13.5px; line-height:1.5;}
-  .sheet input{
+  .sheet input,.sheet textarea{
     width:100%;
     background:var(--surface-2);
     border:1px solid var(--border);
@@ -281,7 +281,7 @@
     padding:12px 14px; border-radius:12px; margin-bottom:16px;
     font-family:inherit;
   }
-  .sheet input:focus{outline:none; border-color:var(--accent);}
+  .sheet input:focus,.sheet textarea:focus{outline:none; border-color:var(--accent);}
   .sheet-actions{display:flex; gap:10px;}
   .sheet-actions button{
     flex:1; padding:12px; border-radius:12px;
@@ -292,6 +292,25 @@
   }
   .sheet-actions .primary{background:var(--accent); border-color:var(--accent); color:#161721;}
   .sheet-actions .danger{background:var(--danger); border-color:var(--danger); color:#1a0d0d;}
+  .sheet textarea{height:150px; resize:none; font-size:13px; line-height:1.45;}
+  .treino-card.novo{background:transparent; border-style:dashed; justify-content:center; min-height:78px; color:var(--text-muted); font-size:15px; font-weight:600;}
+  .treino-card.novo:active{color:var(--accent); border-color:var(--accent);}
+  .link-btn{align-self:center; background:none; border:0; color:var(--text-muted); font:600 13px Inter,system-ui,sans-serif; padding:10px 16px calc(14px + env(safe-area-inset-bottom)); cursor:pointer; touch-action:manipulation;}
+  .sheet.tall{max-height:88dvh; display:flex; flex-direction:column;}
+  .sheet.tall > input{margin:12px 0;}
+  .ed-body{overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; margin:0 -20px 14px; padding:0 20px; display:flex; flex-direction:column; gap:10px; min-height:96px;}
+  .ed-row{background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:10px; display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center;}
+  .sheet .ed-row input{margin:0; padding:10px 12px; background:var(--surface-3);}
+  .ed-line{grid-column:1/-1; display:flex; gap:8px; align-items:center;}
+  .ed-line input{flex:1; min-width:0;}
+  .stepper{display:flex; align-items:center; background:var(--surface-3); border:1px solid var(--border); border-radius:10px; flex-shrink:0;}
+  .stepper b{min-width:30px; text-align:center; font-size:14px; font-variant-numeric:tabular-nums;}
+  .stepper button,.mini{width:38px; height:38px; border-radius:10px; border:0; background:transparent; color:var(--text); font-size:16px; font-family:inherit; cursor:pointer; touch-action:manipulation;}
+  .mini{border:1px solid var(--border); background:var(--surface-3); flex-shrink:0;}
+  .mini.del{color:var(--danger);}
+  .stepper button:active,.mini:active{background:var(--border);}
+  .sheet .ed-vazio{margin:8px 0; text-align:center;}
+  .sheet-actions + .sheet-actions{margin-top:10px;}
 </style>
 </head>
 <body>
@@ -306,6 +325,7 @@
       <p>Escolha o treino de hoje e acompanhe séries, peso e descanso.</p>
     </div>
     <div class="list" id="treino-list"></div>
+    <button type="button" class="link-btn" id="btn-backup">Backup do treino</button>
   </section>
 
   <!-- ============ TREINO VIEW ============ -->
@@ -316,6 +336,7 @@
         <h2 id="treino-titulo">Treino</h2>
         <span id="treino-grupo"></span>
       </div>
+      <button type="button" class="back-btn" id="btn-edit" aria-label="Editar treino">✎</button>
     </div>
 
     <div class="timer-zone">
@@ -376,6 +397,37 @@
     <div class="sheet-actions">
       <button type="button" id="peso-cancelar">Cancelar</button>
       <button type="button" class="primary" id="peso-salvar">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Editor de treino -->
+<div class="overlay" id="overlay-ed">
+  <div class="sheet tall">
+    <h3 id="ed-titulo">Editar treino</h3>
+    <input type="text" id="ed-grupo" placeholder="Nome do treino (ex: Upper 1)" maxlength="30">
+    <div class="ed-body" id="ed-body"></div>
+    <div class="sheet-actions">
+      <button type="button" id="ed-add">+ Exercício</button>
+      <button type="button" class="danger" id="ed-del">Excluir treino</button>
+    </div>
+    <div class="sheet-actions">
+      <button type="button" id="ed-cancel">Cancelar</button>
+      <button type="button" class="primary" id="ed-save">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Backup -->
+<div class="overlay" id="overlay-bk">
+  <div class="sheet">
+    <h3>Backup do treino</h3>
+    <p id="bk-msg">Copie o texto para guardar seu treino. Para restaurar, cole um backup aqui.</p>
+    <textarea id="bk-text" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+    <div class="sheet-actions">
+      <button type="button" id="bk-fechar">Fechar</button>
+      <button type="button" id="bk-copiar">Copiar</button>
+      <button type="button" class="primary" id="bk-restaurar">Restaurar</button>
     </div>
   </div>
 </div>
@@ -472,15 +524,23 @@ function carregarPesosSalvos(){
   }));
 }
 
-function salvarPeso(exercicioId, novoPeso){
-  try{
-    const pesos = lerPesos();
-    pesos[exercicioId] = novoPeso;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(pesos));
-  }catch(e){ console.warn("Não foi possível salvar o peso", e); }
+const DADOS_KEY = "meu-treino:dados";
+function persistir(){
+  try{ localStorage.setItem(DADOS_KEY, JSON.stringify(TREINOS)); }
+  catch(e){ console.warn("Não foi possível salvar", e); }
 }
+const salvarPeso = () => persistir();
 
-carregarPesosSalvos();
+carregarPesosSalvos(); // migra pesos antigos; os dados completos abaixo têm prioridade
+try{
+  const salvo = JSON.parse(localStorage.getItem(DADOS_KEY));
+  if(Array.isArray(salvo)) TREINOS.splice(0, TREINOS.length, ...salvo);
+}catch(e){}
+function recalcularUid(){
+  uid = 1 + Math.max(0, ...TREINOS.flatMap(t => [t.id, ...t.exercicios.map(x => x.id)]));
+}
+recalcularUid();
+if(navigator.storage && navigator.storage.persist) navigator.storage.persist();
 
 /* ============================================================
    NAVEGAÇÃO (o histórico é a única fonte da verdade)
@@ -579,6 +639,11 @@ function renderLista(){
     `;
     frag.appendChild(card);
   });
+  const novo = document.createElement("div");
+  novo.className = "treino-card novo";
+  novo.dataset.novo = "1";
+  novo.textContent = "+ Novo treino";
+  frag.appendChild(novo);
   el.replaceChildren(frag);
 }
 renderLista();
@@ -586,7 +651,9 @@ renderLista();
 // delegação: um único listener para a lista toda
 $("treino-list").addEventListener("click", (e) => {
   const card = e.target.closest(".treino-card");
-  if(card) abrirTreino(parseInt(card.dataset.id, 10));
+  if(!card) return;
+  if(card.dataset.novo) abrirEditor(true);
+  else abrirTreino(parseInt(card.dataset.id, 10));
 });
 
 /* ============================================================
@@ -846,6 +913,7 @@ const overlaySair = $("overlay-sair");
 
 function abrirConfirmSair(){
   fecharEditarPeso();
+  fecharEd();
   overlaySair.classList.add("show");
 }
 function fecharConfirmSair(){ overlaySair.classList.remove("show"); }
@@ -911,6 +979,160 @@ $("peso-salvar").addEventListener("click", () => {
 });
 pesoInput.addEventListener("keydown", (e) => {
   if(e.key === "Enter") $("peso-salvar").click();
+});
+
+/* ============================================================
+   EDITOR DE TREINO (trabalha numa cópia; só grava ao salvar)
+   ============================================================ */
+const overlayEd = $("overlay-ed"), overlayBk = $("overlay-bk");
+const edBody = $("ed-body"), edGrupo = $("ed-grupo"), btnDel = $("ed-del");
+let draft = null, draftNovo = false, delTimer = 0;
+
+function proximaLetra(){
+  const usadas = TREINOS.map(t => t.letra);
+  for(let i = 0; i < 26; i++){
+    const l = String.fromCharCode(65 + i);
+    if(!usadas.includes(l)) return l;
+  }
+  return "?";
+}
+
+function renderEd(){
+  edBody.innerHTML = draft.exercicios.length ? draft.exercicios.map((ex, i) => `
+    <div class="ed-row" data-i="${i}">
+      <input data-f="nome" value="${esc(ex.nome)}" placeholder="Nome do exercício" maxlength="40">
+      <button type="button" class="mini del" data-a="rm" aria-label="Remover">✕</button>
+      <div class="ed-line">
+        <input data-f="peso" value="${esc(ex.peso)}" placeholder="Peso" maxlength="16">
+        <div class="stepper">
+          <button type="button" data-a="m" aria-label="Menos séries">−</button>
+          <b>${ex.series}×</b>
+          <button type="button" data-a="p" aria-label="Mais séries">+</button>
+        </div>
+        <button type="button" class="mini" data-a="up" aria-label="Subir">↑</button>
+        <button type="button" class="mini" data-a="dn" aria-label="Descer">↓</button>
+      </div>
+    </div>`).join("")
+    : '<p class="ed-vazio">Nenhum exercício ainda. Toque em “+ Exercício” para começar.</p>';
+}
+
+function abrirEditor(novo){
+  if(!novo && !treinoAtual) return;
+  draftNovo = novo;
+  draft = novo
+    ? { id: nextId(), letra: proximaLetra(), grupo: "", exercicios: [] }
+    : JSON.parse(JSON.stringify(treinoAtual));
+  $("ed-titulo").textContent = novo ? "Novo treino " + draft.letra : "Editar treino " + draft.letra;
+  btnDel.style.display = novo ? "none" : "";
+  edGrupo.value = draft.grupo;
+  renderEd();
+  overlayEd.classList.add("show");
+  if(novo) setTimeout(() => edGrupo.focus(), 60);
+}
+
+function fecharEd(){
+  overlayEd.classList.remove("show");
+  clearTimeout(delTimer);
+  btnDel.textContent = "Excluir treino";
+  draft = null;
+}
+
+edBody.addEventListener("input", (e) => {
+  const f = e.target.dataset.f;
+  if(f) draft.exercicios[+e.target.closest(".ed-row").dataset.i][f] = e.target.value;
+});
+edBody.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-a]");
+  if(!b) return;
+  const L = draft.exercicios, i = +b.closest(".ed-row").dataset.i, a = b.dataset.a;
+  if(a === "rm") L.splice(i, 1);
+  else if(a === "m") L[i].series = Math.max(1, L[i].series - 1);
+  else if(a === "p") L[i].series = Math.min(10, L[i].series + 1);
+  else if(a === "up" && i > 0) [L[i-1], L[i]] = [L[i], L[i-1]];
+  else if(a === "dn" && i < L.length - 1) [L[i+1], L[i]] = [L[i], L[i+1]];
+  renderEd();
+});
+
+$("ed-add").addEventListener("click", () => {
+  draft.exercicios.push({ id: nextId(), nome: "", series: 3, peso: "" });
+  renderEd();
+  const rows = edBody.querySelectorAll(".ed-row");
+  const ultima = rows[rows.length - 1];
+  ultima.scrollIntoView({ block: "nearest" });
+  ultima.querySelector("input").focus();
+});
+
+$("ed-cancel").addEventListener("click", fecharEd);
+
+$("ed-save").addEventListener("click", () => {
+  draft.grupo = edGrupo.value.trim() || "Treino " + draft.letra;
+  draft.exercicios = draft.exercicios
+    .filter(x => x.nome.trim())
+    .map(x => ({ ...x, nome: x.nome.trim(), peso: x.peso.trim() || "—" }));
+  if(draftNovo){
+    TREINOS.push(draft);
+  }else{
+    TREINOS[TREINOS.findIndex(t => t.id === draft.id)] = draft;
+    treinoAtual = draft;
+  }
+  persistir();
+  renderLista();
+  if(!draftNovo) renderTreino(false);
+  fecharEd();
+});
+
+// excluir exige dois toques (evita apagar sem querer)
+btnDel.addEventListener("click", () => {
+  if(btnDel.textContent === "Excluir treino"){
+    btnDel.textContent = "Toque de novo";
+    delTimer = setTimeout(() => { btnDel.textContent = "Excluir treino"; }, 3000);
+    return;
+  }
+  TREINOS.splice(TREINOS.findIndex(t => t.id === draft.id), 1);
+  persistir();
+  renderLista();
+  fecharEd();
+  $("sair-confirmar").click(); // reaproveita a saída segura da navegação
+});
+
+$("btn-edit").addEventListener("click", () => abrirEditor(false));
+
+/* ============================================================
+   BACKUP (exportar / restaurar)
+   ============================================================ */
+const bkText = $("bk-text"), bkMsg = $("bk-msg");
+const BK_PADRAO = bkMsg.textContent;
+
+$("btn-backup").addEventListener("click", () => {
+  bkText.value = JSON.stringify(TREINOS);
+  bkMsg.textContent = BK_PADRAO;
+  overlayBk.classList.add("show");
+});
+$("bk-fechar").addEventListener("click", () => overlayBk.classList.remove("show"));
+$("bk-copiar").addEventListener("click", async () => {
+  try{ await navigator.clipboard.writeText(bkText.value); bkMsg.textContent = "Copiado. Cole em um lugar seguro."; }
+  catch(e){ bkText.select(); bkMsg.textContent = "Selecionado. Use Copiar do menu do iOS."; }
+});
+$("bk-restaurar").addEventListener("click", () => {
+  try{
+    const d = JSON.parse(bkText.value);
+    if(!Array.isArray(d) || !d.every(t => t && Array.isArray(t.exercicios))) throw 0;
+    const novos = d.map((t, i) => ({
+      id: 0, letra: String(t.letra || String.fromCharCode(65 + i)).slice(0, 2),
+      grupo: String(t.grupo || ""),
+      exercicios: t.exercicios.map(x => ({
+        id: 0, nome: String(x.nome || ""), series: Math.min(10, Math.max(1, +x.series || 1)), peso: String(x.peso || "—")
+      }))
+    }));
+    novos.forEach(t => { t.id = nextId(); t.exercicios.forEach(x => { x.id = nextId(); }); });
+    TREINOS.splice(0, TREINOS.length, ...novos);
+    recalcularUid();
+    persistir();
+    renderLista();
+    overlayBk.classList.remove("show");
+  }catch(e){
+    bkMsg.textContent = "Esse texto não parece um backup válido. Confira se copiou tudo.";
+  }
 });
 </script>
 </body>
