@@ -32,12 +32,13 @@
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html,body{height:100%;}
+  html{overscroll-behavior:none; -webkit-text-size-adjust:100%;}
   body{
     margin:0;
     background:var(--bg);
     color:var(--text);
     font-family:'Inter',system-ui,sans-serif;
-    overscroll-behavior-y:none;
+    overscroll-behavior:none;
   }
   h1,h2,h3,.display,.timer-num{font-family:'Space Grotesk',system-ui,sans-serif;}
   #app{
@@ -52,58 +53,34 @@
   .view.active{display:flex;}
 
   /* ---------- LIST VIEW ---------- */
-  /* centraliza verticalmente o bloco (título + cards) */
-  #view-list.active{
-    justify-content:center;
-  }
-  .hero{
-    padding:28px 20px 18px;
-    text-align:center;
-  }
+  #view-list.active{justify-content:center;}
+  .hero{padding:28px 20px 18px; text-align:center;}
   .eyebrow{
-    font-size:12px;
-    letter-spacing:.14em;
-    text-transform:uppercase;
-    color:var(--accent);
-    font-weight:600;
-    margin:0 0 6px;
+    font-size:12px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--accent); font-weight:600; margin:0 0 6px;
   }
-  .hero h1{
-    font-size:28px;
-    margin:0;
-    font-weight:700;
-    letter-spacing:-.01em;
-  }
-  .hero p{
-    margin:6px 0 0;
-    color:var(--text-muted);
-    font-size:14px;
-  }
+  .hero h1{font-size:28px; margin:0; font-weight:700; letter-spacing:-.01em;}
+  .hero p{margin:6px 0 0; color:var(--text-muted); font-size:14px;}
   .list{
     padding:4px 16px calc(28px + env(safe-area-inset-bottom));
-    display:flex;
-    flex-direction:column;
-    gap:12px;
+    display:flex; flex-direction:column; gap:12px;
   }
   .treino-card{
     background:var(--surface);
     border:1px solid var(--border);
     border-radius:var(--radius);
     padding:14px;
-    display:flex;
-    align-items:center;
-    gap:14px;
+    display:flex; align-items:center; gap:14px;
     cursor:pointer;
+    touch-action:manipulation;
     transition:transform .15s ease, background .15s ease, border-color .15s ease;
   }
   .treino-card:active{transform:scale(.98); background:var(--surface-2);}
   .badge{
-    width:52px; height:52px;
-    border-radius:50%;
+    width:52px; height:52px; border-radius:50%;
     background:linear-gradient(155deg, var(--accent), #7a63d1);
     display:flex; align-items:center; justify-content:center;
-    font-size:20px; font-weight:700; color:#161721;
-    flex-shrink:0;
+    font-size:20px; font-weight:700; color:#161721; flex-shrink:0;
   }
   .treino-info{flex:1; min-width:0;}
   .treino-info .label{
@@ -114,22 +91,21 @@
     font-size:16px; font-weight:600; color:var(--text); margin:0;
     overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
   }
-  .treino-info .count{
-    font-size:12px; color:var(--accent); margin:2px 0 0;
-  }
+  .treino-info .count{font-size:12px; color:var(--accent); margin:2px 0 0;}
   .chevron{color:var(--text-muted); font-size:20px; flex-shrink:0;}
 
   /* ---------- TREINO VIEW ---------- */
   .topbar{
     display:flex; align-items:center; gap:12px;
-    padding:16px 16px 8px;
+    padding:calc(16px + env(safe-area-inset-top)) 16px 8px;
   }
   .back-btn{
     width:38px; height:38px; border-radius:50%;
     background:var(--surface); border:1px solid var(--border);
-    color:var(--text); font-size:18px;
+    color:var(--text); font-size:18px; font-family:inherit; padding:0;
     display:flex; align-items:center; justify-content:center;
     cursor:pointer; flex-shrink:0;
+    -webkit-appearance:none; appearance:none; touch-action:manipulation;
   }
   .back-btn:active{background:var(--surface-2);}
   .topbar-title{flex:1; min-width:0;}
@@ -138,16 +114,11 @@
 
   .timer-zone{
     display:flex; flex-direction:column; align-items:center;
-    padding:18px 20px 8px;
-    gap:14px;
+    padding:18px 20px 8px; gap:14px;
   }
   .ring-wrap{position:relative; width:168px; height:168px;}
   .ring-wrap svg{width:100%; height:100%; transform:rotate(-90deg);}
-  .ring-track{
-    fill:none; stroke:var(--surface-3); stroke-width:6;
-    transition:stroke .5s ease;
-  }
-  /* arco de ~32% do círculo; só aparece quando algum timer está rodando */
+  .ring-track{fill:none; stroke:var(--surface-3); stroke-width:6; transition:stroke .5s ease;}
   .ring-progress{
     fill:none; stroke:var(--accent); stroke-width:6; stroke-linecap:round;
     stroke-dasharray:439.8; stroke-dashoffset:300;
@@ -155,24 +126,19 @@
     transition:stroke .5s ease, opacity .4s ease, filter .5s ease;
   }
   .ring-wrap.spin .ring-progress{opacity:1;}
-
-  /* treino rodando: roxo */
   .ring-wrap.running .ring-progress{
     stroke:var(--accent);
     filter:drop-shadow(0 0 6px rgba(159,135,245,.65));
   }
   .ring-wrap.running .ring-track{stroke:rgba(159,135,245,.18);}
-
-  /* descanso rodando: laranja */
   .ring-wrap.resting .ring-progress{
     stroke:var(--rest);
     filter:drop-shadow(0 0 6px rgba(255,143,102,.65));
   }
   .ring-wrap.resting .ring-track{stroke:rgba(255,143,102,.18);}
-
+  .ring-progress-group{transform-origin:50% 50%; will-change:transform;}
   .ring-wrap.spin .ring-progress-group{animation:spin 3.2s linear infinite;}
   .ring-wrap.resting.spin .ring-progress-group{animation-duration:2s;}
-  .ring-progress-group{transform-origin:50% 50%;}
   @keyframes spin{to{transform:rotate(360deg);}}
   .ring-center{
     position:absolute; inset:0;
@@ -182,13 +148,11 @@
   .timer-num{font-size:30px; font-weight:700; letter-spacing:-.01em; font-variant-numeric:tabular-nums;}
   .timer-caption{font-size:11px; text-transform:uppercase; letter-spacing:.1em; color:var(--text-muted); font-weight:600;}
   .rest-chip{
-    display:none;
-    align-items:center; gap:8px;
+    display:none; align-items:center; gap:8px;
     background:var(--rest-dim); color:var(--rest);
     border:1px solid rgba(255,143,102,.35);
     padding:8px 14px; border-radius:999px;
-    font-size:13px; font-weight:600;
-    font-variant-numeric:tabular-nums;
+    font-size:13px; font-weight:600; font-variant-numeric:tabular-nums;
   }
   .rest-chip.show{display:flex;}
   .rest-dot{width:7px; height:7px; border-radius:50%; background:var(--rest);}
@@ -200,15 +164,7 @@
   }
   .ex-list{
     padding:8px 16px 130px;
-    display:flex; flex-direction:column; gap:10px;
-    flex:1;
-  }
-  .ex-card{
-    background:var(--surface);
-    border:1px solid var(--border);
-    border-radius:14px;
-    padding:14px;
-    display:flex; align-items:center; gap:10px;
+    display:flex; flex-direction:column; gap:10px; flex:1;
   }
   .ex-info{flex:1; min-width:0;}
   .ex-info h3{margin:0 0 4px; font-size:15px; font-weight:600; color:var(--accent);}
@@ -219,15 +175,13 @@
     background:var(--surface-2);
     border:1px solid var(--border);
     color:var(--text);
-    padding:9px 14px;
-    border-radius:10px;
-    font-size:13px; font-weight:600;
-    cursor:pointer;
+    padding:9px 14px; border-radius:10px;
+    font-family:inherit; font-size:13px; font-weight:600;
+    cursor:pointer; touch-action:manipulation;
   }
   .peso-btn:active{background:var(--surface-3);}
 
   /* ---------- EFEITO DE SCROLL NOS EXERCÍCIOS ---------- */
-  /* 1) entrada: cada item surge com fade + blur + subida suave */
   .ex-item{
     opacity:0;
     translate:0 28px;
@@ -239,10 +193,13 @@
   }
   .ex-item.in{opacity:1; translate:0 0; filter:blur(0);}
 
-  /* 2) foco: quanto mais longe do centro da tela, menor e mais apagado */
   .ex-card{
-    position:relative;
-    overflow:hidden;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:14px;
+    display:flex; align-items:center; gap:10px;
+    position:relative; overflow:hidden;
     transform-origin:center;
     scale:calc(.92 + .08 * var(--p,1));
     opacity:calc(.35 + .65 * var(--p,1));
@@ -278,8 +235,8 @@
   }
   .act-btn{
     flex:1;
-    display:flex; flex-direction:column; align-items:center; gap:4px;
-    padding:12px 8px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+    padding:12px 8px; min-height:64px;
     border-radius:14px;
     border:1px solid var(--border);
     background:var(--surface);
@@ -289,10 +246,7 @@
     -webkit-appearance:none; appearance:none;
     touch-action:manipulation;
     -webkit-user-select:none; user-select:none;
-    min-height:64px;
-    justify-content:center;
   }
-  /* o toque sempre cai no botão, nunca nos spans internos */
   .act-btn > *{pointer-events:none;}
   .act-btn .ic{font-size:18px;}
   .act-btn.running{background:var(--accent-dim); border-color:var(--accent); color:var(--accent);}
@@ -314,11 +268,7 @@
     padding:20px 20px calc(20px + env(safe-area-inset-bottom));
     animation:sheet-in .18s ease;
   }
-  .overlay.center .sheet{
-    border-radius:18px;
-    margin:0 20px;
-    max-width:340px;
-  }
+  .overlay.center .sheet{border-radius:18px; margin:0 20px; max-width:340px;}
   @keyframes sheet-in{from{transform:translateY(16px); opacity:0;} to{transform:translateY(0); opacity:1;}}
   .sheet h3{margin:0 0 4px; font-size:17px;}
   .sheet p{margin:0 0 16px; color:var(--text-muted); font-size:13.5px; line-height:1.5;}
@@ -328,22 +278,17 @@
     border:1px solid var(--border);
     color:var(--text);
     font-size:16px;
-    padding:12px 14px;
-    border-radius:12px;
-    margin-bottom:16px;
+    padding:12px 14px; border-radius:12px; margin-bottom:16px;
     font-family:inherit;
   }
   .sheet input:focus{outline:none; border-color:var(--accent);}
   .sheet-actions{display:flex; gap:10px;}
   .sheet-actions button{
-    flex:1;
-    padding:12px;
-    border-radius:12px;
+    flex:1; padding:12px; border-radius:12px;
     border:1px solid var(--border);
-    background:var(--surface-2);
-    color:var(--text);
+    background:var(--surface-2); color:var(--text);
     font-family:inherit; font-weight:600; font-size:14px;
-    cursor:pointer;
+    cursor:pointer; touch-action:manipulation;
   }
   .sheet-actions .primary{background:var(--accent); border-color:var(--accent); color:#161721;}
   .sheet-actions .danger{background:var(--danger); border-color:var(--danger); color:#1a0d0d;}
@@ -366,7 +311,7 @@
   <!-- ============ TREINO VIEW ============ -->
   <section class="view" id="view-treino">
     <div class="topbar">
-      <div class="back-btn" id="btn-back">←</div>
+      <button type="button" class="back-btn" id="btn-back" aria-label="Voltar">←</button>
       <div class="topbar-title">
         <h2 id="treino-titulo">Treino</h2>
         <span id="treino-grupo"></span>
@@ -377,7 +322,7 @@
       <div class="ring-wrap" id="ring-wrap">
         <svg viewBox="0 0 160 160">
           <circle class="ring-track" cx="80" cy="80" r="70"/>
-          <g class="ring-progress-group" id="ring-progress-group">
+          <g class="ring-progress-group">
             <circle class="ring-progress" cx="80" cy="80" r="70"/>
           </g>
         </svg>
@@ -397,11 +342,11 @@
     <div class="ex-list" id="ex-list"></div>
 
     <div class="action-bar">
-      <button class="act-btn" id="btn-toggle-treino">
+      <button type="button" class="act-btn" id="btn-toggle-treino">
         <span class="ic">⏱</span>
         <span id="lbl-treino">Iniciar treino</span>
       </button>
-      <button class="act-btn" id="btn-toggle-descanso">
+      <button type="button" class="act-btn" id="btn-toggle-descanso">
         <span class="ic">⏸</span>
         <span id="lbl-descanso">Iniciar descanso</span>
       </button>
@@ -416,8 +361,8 @@
     <h3>Sair do treino</h3>
     <p>Deseja realmente sair? O progresso atual será perdido.</p>
     <div class="sheet-actions">
-      <button id="sair-cancelar">Cancelar</button>
-      <button class="danger" id="sair-confirmar">Sim</button>
+      <button type="button" id="sair-cancelar">Cancelar</button>
+      <button type="button" class="danger" id="sair-confirmar">Sim</button>
     </div>
   </div>
 </div>
@@ -429,15 +374,26 @@
     <p id="peso-atual-label">Peso atual: —</p>
     <input type="text" id="peso-input" inputmode="decimal" placeholder="ex: 30kg">
     <div class="sheet-actions">
-      <button id="peso-cancelar">Cancelar</button>
-      <button class="primary" id="peso-salvar">Salvar</button>
+      <button type="button" id="peso-cancelar">Cancelar</button>
+      <button type="button" class="primary" id="peso-salvar">Salvar</button>
     </div>
   </div>
 </div>
 
 <script>
+"use strict";
+
 /* ============================================================
-   DADOS (equivalente ao InitialSeed.cs)
+   HELPERS
+   ============================================================ */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => (
+  { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]
+));
+const setTexto = (el, texto) => { if (el.textContent !== texto) el.textContent = texto; };
+
+/* ============================================================
+   DADOS
    ============================================================ */
 let uid = 1;
 const nextId = () => uid++;
@@ -495,28 +451,30 @@ const TREINOS = [
     ]
   },
 ];
-// dá um id único pra cada exercício
 TREINOS.forEach(t => t.exercicios.forEach(ex => ex.id = nextId()));
 
 /* ============================================================
-   PERSISTÊNCIA (localStorage substitui o TreinoRepository/SQLite)
+   PERSISTÊNCIA (localStorage)
    ============================================================ */
 const STORAGE_KEY = "meu-treino:pesos";
 
-function carregarPesosSalvos(){
+function lerPesos(){
   try{
     const raw = localStorage.getItem(STORAGE_KEY);
-    const pesos = raw ? JSON.parse(raw) : {};
-    TREINOS.forEach(t => t.exercicios.forEach(ex => {
-      if(pesos[ex.id] !== undefined) ex.peso = pesos[ex.id];
-    }));
-  }catch(e){ console.warn("Não foi possível carregar pesos salvos", e); }
+    return raw ? JSON.parse(raw) : {};
+  }catch(e){ return {}; }
+}
+
+function carregarPesosSalvos(){
+  const pesos = lerPesos();
+  TREINOS.forEach(t => t.exercicios.forEach(ex => {
+    if(pesos[ex.id] !== undefined) ex.peso = pesos[ex.id];
+  }));
 }
 
 function salvarPeso(exercicioId, novoPeso){
   try{
-    const raw = localStorage.getItem(STORAGE_KEY);
-    const pesos = raw ? JSON.parse(raw) : {};
+    const pesos = lerPesos();
     pesos[exercicioId] = novoPeso;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(pesos));
   }catch(e){ console.warn("Não foi possível salvar o peso", e); }
@@ -525,16 +483,39 @@ function salvarPeso(exercicioId, novoPeso){
 carregarPesosSalvos();
 
 /* ============================================================
-   ESTADO DE NAVEGAÇÃO
+   NAVEGAÇÃO (o histórico é a única fonte da verdade)
+   ------------------------------------------------------------
+   - abrir treino  -> pushState
+   - gesto de voltar (swipe do iOS) -> popstate -> pede confirmação
+       Cancelar -> pushState de novo (restaura a entrada)
+       Sim      -> só fecha a tela (a entrada já foi removida)
+   - botão ← -> confirmação; "Sim" -> history.back() e a tela
+     só troca dentro do popstate (nunca há dois fluxos disputando)
    ============================================================ */
-const viewList = document.getElementById("view-list");
-const viewTreino = document.getElementById("view-treino");
-let treinoAtual = null;
-let dentroDoTreino = false; // controla o back do navegador/mobile
+const viewList = $("view-list");
+const viewTreino = $("view-treino");
 
-function abrirTreino(treinoId){
-  treinoAtual = TREINOS.find(t => t.id === treinoId);
-  if(!treinoAtual) return;
+let treinoAtual = null;
+let dentroDoTreino = false;     // a tela de treino está visível
+let entradaNoHistorico = false; // existe uma entrada "#treino-X" na pilha
+let saindo = false;             // history.back() em andamento
+let saindoTimer = 0;
+
+// estado limpo ao abrir (evita ficar preso num "#treino-X" antigo)
+history.replaceState({ view: "lista" }, "", location.pathname + location.search);
+
+function empurrarEntradaTreino(){
+  history.pushState({ treino: true, letra: treinoAtual.letra }, "", "#treino-" + treinoAtual.letra);
+  entradaNoHistorico = true;
+}
+
+function abrirTreino(treinoId, empurrar = true){
+  if(saindo) return; // ignora toques enquanto a saída anterior termina
+  const t = TREINOS.find(x => x.id === treinoId);
+  if(!t) return;
+
+  treinoAtual = t;
+  dentroDoTreino = true;
 
   resetarTimers();
   renderTreino(true);
@@ -545,213 +526,241 @@ function abrirTreino(treinoId){
   window.scrollTo(0, 0);
   agendarEfeito();
 
-  dentroDoTreino = true;
-  history.pushState({ treino: true }, "", "#treino-" + treinoAtual.letra);
+  if(empurrar) empurrarEntradaTreino();
+  else entradaNoHistorico = true;
 }
 
 function voltarParaLista(){
-  pararTimers();
+  pararLoop();
   soltarWakeLock();
+  fecharEditarPeso();
+  fecharConfirmSair();
+  dentroDoTreino = false;
   viewTreino.classList.remove("active");
   viewList.classList.add("active");
   window.scrollTo(0, 0);
-  dentroDoTreino = false;
 }
 
-window.addEventListener("popstate", () => {
+window.addEventListener("popstate", (e) => {
   if(dentroDoTreino){
-    // usuário usou o gesto/botão de voltar do celular -> confirma antes de sair
-    history.pushState({ treino: true }, "", "#treino-" + (treinoAtual ? treinoAtual.letra : ""));
-    abrirConfirmSair();
+    entradaNoHistorico = false; // o navegador acabou de remover a entrada
+    if(saindo){
+      saindo = false;
+      clearTimeout(saindoTimer);
+      voltarParaLista();
+    }else{
+      abrirConfirmSair();       // gesto de voltar -> confirma, sem mexer no histórico agora
+    }
+  }else if(e.state && e.state.treino){
+    // gesto de "avançar" caiu num treino: abre sem empurrar outra entrada
+    const t = TREINOS.find(x => x.letra === e.state.letra);
+    if(t) abrirTreino(t.id, false);
   }
 });
 
 /* ============================================================
-   RENDER: LISTA DE TREINOS
+   RENDER: LISTA
    ============================================================ */
 function renderLista(){
-  const el = document.getElementById("treino-list");
-  el.innerHTML = "";
+  const el = $("treino-list");
+  const frag = document.createDocumentFragment();
   TREINOS.forEach(t => {
     const card = document.createElement("div");
     card.className = "treino-card";
+    card.dataset.id = t.id;
     card.innerHTML = `
-      <div class="badge">${t.letra}</div>
+      <div class="badge">${esc(t.letra)}</div>
       <div class="treino-info">
         <p class="label">Grupo muscular</p>
-        <p class="grupo">${t.grupo}</p>
+        <p class="grupo">${esc(t.grupo)}</p>
         <p class="count">${t.exercicios.length} exercícios</p>
       </div>
       <div class="chevron">›</div>
     `;
-    card.addEventListener("click", () => abrirTreino(t.id));
-    el.appendChild(card);
+    frag.appendChild(card);
   });
+  el.replaceChildren(frag);
 }
 renderLista();
 
-/* ============================================================
-   RENDER: PÁGINA DE TREINO
-   ============================================================ */
-function renderTreino(animar = false){
-  document.getElementById("treino-titulo").textContent = "Treino " + treinoAtual.letra;
-  document.getElementById("treino-grupo").textContent = treinoAtual.grupo;
+// delegação: um único listener para a lista toda
+$("treino-list").addEventListener("click", (e) => {
+  const card = e.target.closest(".treino-card");
+  if(card) abrirTreino(parseInt(card.dataset.id, 10));
+});
 
-  const el = document.getElementById("ex-list");
-  el.innerHTML = "";
+/* ============================================================
+   RENDER: TREINO
+   ============================================================ */
+const exList = $("ex-list");
+let cardsEfeito = [];
+
+function renderTreino(animar = false){
+  setTexto($("treino-titulo"), "Treino " + treinoAtual.letra);
+  setTexto($("treino-grupo"), treinoAtual.grupo);
+
+  const frag = document.createDocumentFragment();
   treinoAtual.exercicios.forEach(ex => {
-    const card = document.createElement("div");
-    card.className = "ex-card";
-    card.innerHTML = `
-      <div class="ex-info">
-        <h3>${ex.nome}</h3>
-        <div class="meta">
-          <span>Séries: <b>${ex.series}</b></span>
-          <span>Peso: <b class="peso-valor">${ex.peso}</b></span>
-        </div>
-      </div>
-      <button class="peso-btn" data-id="${ex.id}">Alterar peso</button>
-    `;
     const item = document.createElement("div");
     item.className = "ex-item";
-    item.appendChild(card);
-    el.appendChild(item);
+    item.innerHTML = `
+      <div class="ex-card" data-id="${ex.id}">
+        <div class="ex-info">
+          <h3>${esc(ex.nome)}</h3>
+          <div class="meta">
+            <span>Séries: <b>${ex.series}</b></span>
+            <span>Peso: <b class="peso-valor">${esc(ex.peso)}</b></span>
+          </div>
+        </div>
+        <button type="button" class="peso-btn" data-id="${ex.id}">Alterar peso</button>
+      </div>
+    `;
+    frag.appendChild(item);
   });
+  exList.replaceChildren(frag);
+  cardsEfeito = [...exList.querySelectorAll(".ex-card")];
 
-  configurarReveal(el, animar);
+  configurarReveal(exList, animar);
   agendarEfeito();
-
-  document.querySelectorAll(".peso-btn").forEach(btn => {
-    btn.addEventListener("click", () => abrirEditarPeso(parseInt(btn.dataset.id, 10)));
-  });
 }
 
+// delegação: um único listener para todos os botões "Alterar peso"
+exList.addEventListener("click", (e) => {
+  const btn = e.target.closest(".peso-btn");
+  if(btn) abrirEditarPeso(parseInt(btn.dataset.id, 10));
+});
+
 /* ============================================================
-   TIMERS (baseados em timestamp: continuam corretos mesmo se o
-   iOS congelar o JavaScript com a tela apagada / outro app)
+   TIMERS (timestamps + requestAnimationFrame)
+   O loop só existe enquanto algum timer está rodando; com tudo
+   pausado não há nenhum trabalho em segundo plano.
    ============================================================ */
 let rodandoTreino = false;
 let rodandoDescanso = false;
-let acumTreino = 0, acumDescanso = 0;       // tempo já acumulado (ms)
-let inicioTreino = 0, inicioDescanso = 0;   // timestamp do último "play"
+let acumTreino = 0, acumDescanso = 0;
+let inicioTreino = 0, inicioDescanso = 0;
 let mostraDescanso = false;
-let intervalId = null;
+let rafId = null;
+let ultimoFrame = 0;
 
-const ringGroup = document.getElementById("ring-progress-group");
-const ringWrap = document.getElementById("ring-wrap");
+const elTempoTreino   = $("tempo-treino");
+const elTempoDescanso = $("tempo-descanso");
+const elRestChip      = $("rest-chip");
+const elRing          = $("ring-wrap");
+const btnTreino       = $("btn-toggle-treino");
+const lblTreino       = $("lbl-treino");
+const btnDescanso     = $("btn-toggle-descanso");
+const lblDescanso     = $("lbl-descanso");
 
 const agora = () => Date.now();
-const tempoTreino = () => acumTreino + (rodandoTreino ? agora() - inicioTreino : 0);
+const tempoTreino   = () => acumTreino   + (rodandoTreino   ? agora() - inicioTreino   : 0);
 const tempoDescanso = () => acumDescanso + (rodandoDescanso ? agora() - inicioDescanso : 0);
 
 function formatarTempo(ms){
-  const totalCentis = Math.floor(ms / 10);
-  const centis = totalCentis % 100;
-  const totalSegundos = Math.floor(ms / 1000);
-  const segundos = totalSegundos % 60;
-  const minutos = Math.floor(totalSegundos / 60);
-  const pad = (n, l=2) => n.toString().padStart(l, "0");
-  return `${pad(minutos)}:${pad(segundos)}.${pad(centis)}`;
+  const centis = Math.floor(ms / 10) % 100;
+  const totalSeg = Math.floor(ms / 1000);
+  const seg = totalSeg % 60;
+  const min = Math.floor(totalSeg / 60);
+  const pad = (n) => (n < 10 ? "0" : "") + n;
+  return `${pad(min)}:${pad(seg)}.${pad(centis)}`;
 }
 
-function iniciarTreinoTimer(){
-  if(rodandoTreino) return;
-  inicioTreino = agora();
-  rodandoTreino = true;
+// só os números (roda a cada frame enquanto há timer ativo)
+function atualizarTempos(){
+  setTexto(elTempoTreino, formatarTempo(tempoTreino()));
+  setTexto(elTempoDescanso, formatarTempo(tempoDescanso()));
 }
-function pausarTreinoTimer(){
-  if(!rodandoTreino) return;
-  acumTreino += agora() - inicioTreino;
-  rodandoTreino = false;
+
+// botões, anel e chip (só quando o estado muda)
+function atualizarEstado(){
+  elRestChip.classList.toggle("show", mostraDescanso);
+  btnTreino.classList.toggle("running", rodandoTreino);
+  setTexto(lblTreino, rodandoTreino ? "Pausar treino" : "Iniciar treino");
+  btnDescanso.classList.toggle("resting", rodandoDescanso);
+  setTexto(lblDescanso, rodandoDescanso ? "Pausar descanso" : "Iniciar descanso");
+  elRing.classList.toggle("running", rodandoTreino && !rodandoDescanso);
+  elRing.classList.toggle("resting", rodandoDescanso);
+  elRing.classList.toggle("spin", rodandoTreino || rodandoDescanso);
+}
+
+function loop(ts){
+  rafId = null;
+  if(!dentroDoTreino || !(rodandoTreino || rodandoDescanso)) return;
+  if(ts - ultimoFrame >= 30){ // ~30 fps é mais que suficiente pros centésimos
+    ultimoFrame = ts;
+    atualizarTempos();
+  }
+  rafId = requestAnimationFrame(loop);
+}
+function garantirLoop(){
+  if(rafId === null && dentroDoTreino && (rodandoTreino || rodandoDescanso)){
+    rafId = requestAnimationFrame(loop);
+  }
+}
+function pararLoop(){
+  if(rafId !== null){ cancelAnimationFrame(rafId); rafId = null; }
 }
 
 function resetarTimers(){
-  pararTimers();
+  pararLoop();
   rodandoTreino = false;
   rodandoDescanso = false;
   acumTreino = 0;
   acumDescanso = 0;
   mostraDescanso = false;
-  atualizarUITimers();
-  iniciarTimers();
+  atualizarTempos();
+  atualizarEstado();
 }
 
-function iniciarTimers(){
-  if(intervalId) clearInterval(intervalId);
-  // o intervalo só redesenha a tela; o tempo vem dos timestamps
-  intervalId = setInterval(atualizarUITimers, 50);
-}
-
-function pararTimers(){
-  if(intervalId){ clearInterval(intervalId); intervalId = null; }
-}
-
-// só mexe no DOM se o texto realmente mudou (evita recriar o nó de texto
-// do botão a cada 50ms, o que fazia o toque se perder no iOS)
-function setTexto(el, texto){
-  if(el.textContent !== texto) el.textContent = texto;
-}
-
-function atualizarUITimers(){
-  setTexto(document.getElementById("tempo-treino"), formatarTempo(tempoTreino()));
-  setTexto(document.getElementById("tempo-descanso"), formatarTempo(tempoDescanso()));
-
-  document.getElementById("rest-chip").classList.toggle("show", mostraDescanso);
-
-  const btnTreino = document.getElementById("btn-toggle-treino");
-  const lblTreino = document.getElementById("lbl-treino");
-  btnTreino.classList.toggle("running", rodandoTreino);
-  setTexto(lblTreino, rodandoTreino ? "Pausar treino" : "Iniciar treino");
-
-  const btnDescanso = document.getElementById("btn-toggle-descanso");
-  const lblDescanso = document.getElementById("lbl-descanso");
-  btnDescanso.classList.toggle("resting", rodandoDescanso);
-  setTexto(lblDescanso, rodandoDescanso ? "Pausar descanso" : "Iniciar descanso");
-
-  ringWrap.classList.toggle("running", rodandoTreino && !rodandoDescanso);
-  ringWrap.classList.toggle("resting", rodandoDescanso);
-  ringWrap.classList.toggle("spin", rodandoTreino || rodandoDescanso);
-}
-
-document.getElementById("btn-toggle-treino").addEventListener("click", () => {
-  if(rodandoTreino) pausarTreinoTimer(); else iniciarTreinoTimer();
-  atualizarUITimers();
+btnTreino.addEventListener("click", () => {
+  if(rodandoTreino){
+    acumTreino += agora() - inicioTreino;
+    rodandoTreino = false;
+  }else{
+    inicioTreino = agora();
+    rodandoTreino = true;
+  }
+  atualizarTempos();
+  atualizarEstado();
+  garantirLoop();
 });
 
-document.getElementById("btn-toggle-descanso").addEventListener("click", () => {
-  // mantém o comportamento original: cada toque zera o descanso
-  acumDescanso = 0;
+btnDescanso.addEventListener("click", () => {
+  acumDescanso = 0; // cada toque zera o descanso (comportamento original)
   if(rodandoDescanso){
     rodandoDescanso = false;
-  } else {
+  }else{
     inicioDescanso = agora();
     rodandoDescanso = true;
     mostraDescanso = true;
   }
-  iniciarTreinoTimer();
-  atualizarUITimers();
+  if(!rodandoTreino){ inicioTreino = agora(); rodandoTreino = true; }
+  atualizarTempos();
+  atualizarEstado();
+  garantirLoop();
 });
 
-/* Ao voltar pro Safari / reativar a tela, atualiza na hora */
+function retomarUI(){
+  if(!dentroDoTreino) return;
+  atualizarTempos();
+  atualizarEstado();
+  garantirLoop();
+}
 document.addEventListener("visibilitychange", () => {
   if(document.visibilityState === "visible"){
-    if(viewTreino.classList.contains("active")){
-      iniciarTimers();
-      atualizarUITimers();
-      pedirWakeLock();
-    }
+    retomarUI();
+    pedirWakeLock();
   }
 });
-window.addEventListener("pageshow", atualizarUITimers);
+window.addEventListener("pageshow", retomarUI);
 
 /* ============================================================
-   EFEITO DE SCROLL NOS EXERCÍCIOS
+   EFEITO DE SCROLL
    ============================================================ */
 const reduzMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 let observerReveal = null;
 let efeitoAgendado = false;
 
-// 1) entrada: cada item aparece (uma vez) quando entra na tela, em cascata
 function configurarReveal(container, animar){
   if(observerReveal){ observerReveal.disconnect(); observerReveal = null; }
   const itens = [...container.querySelectorAll(".ex-item")];
@@ -775,32 +784,28 @@ function configurarReveal(container, animar){
   itens.forEach(i => observerReveal.observe(i));
 }
 
-// 2) foco: quanto mais perto do centro da tela, maior e mais nítido o card
 function atualizarEfeito(){
   efeitoAgendado = false;
-  if(reduzMovimento) return;
-  if(!viewTreino.classList.contains("active")) return;
-
-  const cards = document.querySelectorAll("#ex-list .ex-card");
-  if(!cards.length) return;
+  if(reduzMovimento || !dentroDoTreino || !cardsEfeito.length) return;
 
   const centro = window.innerHeight * 0.5;
-  const valores = [];
+  const n = cardsEfeito.length;
+  const valores = new Array(n);
   let melhor = -1, menorDist = Infinity;
 
-  // leitura em lote primeiro, escrita depois (evita layout thrashing)
-  cards.forEach((card, i) => {
-    const r = card.getBoundingClientRect();
+  // leitura em lote, depois escrita em lote
+  for(let i = 0; i < n; i++){
+    const r = cardsEfeito[i].getBoundingClientRect();
     const dist = Math.abs((r.top + r.height / 2) - centro) / centro;
     const t = Math.min(1, Math.max(0, (dist - 0.6) / 0.4));
-    valores.push(1 - t * t * (3 - 2 * t)); // smoothstep invertido
+    valores[i] = 1 - t * t * (3 - 2 * t);
     if(dist < menorDist){ menorDist = dist; melhor = i; }
-  });
-
-  cards.forEach((card, i) => {
-    card.style.setProperty("--p", valores[i].toFixed(3));
-    card.classList.toggle("focus", i === melhor && menorDist < 0.75);
-  });
+  }
+  for(let i = 0; i < n; i++){
+    const c = cardsEfeito[i];
+    c.style.setProperty("--p", valores[i].toFixed(3));
+    c.classList.toggle("focus", i === melhor && menorDist < 0.75);
+  }
 }
 
 function agendarEfeito(){
@@ -811,15 +816,16 @@ function agendarEfeito(){
 window.addEventListener("scroll", agendarEfeito, { passive: true });
 window.addEventListener("resize", agendarEfeito);
 
-/* Mantém a tela acesa durante o treino (iOS 16.4+) */
+/* ============================================================
+   WAKE LOCK (tela acesa durante o treino)
+   ============================================================ */
 let wakeLock = null;
-let wakeLockPendente = false; // evita pedidos simultâneos (race condition)
+let wakeLockPendente = false;
 async function pedirWakeLock(){
   if(wakeLock || wakeLockPendente || !("wakeLock" in navigator)) return;
   wakeLockPendente = true;
   try{
     const lock = await navigator.wakeLock.request("screen");
-    // se o usuário já saiu do treino enquanto o pedido estava pendente, solta na hora
     if(!dentroDoTreino){ lock.release(); return; }
     wakeLock = lock;
     lock.addEventListener("release", () => { if(wakeLock === lock) wakeLock = null; });
@@ -836,31 +842,48 @@ function soltarWakeLock(){
 /* ============================================================
    MODAL: CONFIRMAR SAÍDA
    ============================================================ */
-const overlaySair = document.getElementById("overlay-sair");
+const overlaySair = $("overlay-sair");
 
-function abrirConfirmSair(){ overlaySair.classList.add("show"); }
+function abrirConfirmSair(){
+  fecharEditarPeso();
+  overlaySair.classList.add("show");
+}
 function fecharConfirmSair(){ overlaySair.classList.remove("show"); }
 
-document.getElementById("btn-back").addEventListener("click", () => {
-  abrirConfirmSair();
-});
-document.getElementById("sair-cancelar").addEventListener("click", fecharConfirmSair);
-document.getElementById("sair-confirmar").addEventListener("click", () => {
+$("btn-back").addEventListener("click", abrirConfirmSair);
+
+$("sair-cancelar").addEventListener("click", () => {
   fecharConfirmSair();
-  history.back();
-  voltarParaLista();
+  // se o gesto de voltar já removeu a entrada, restaura para o próximo gesto funcionar
+  if(dentroDoTreino && !entradaNoHistorico) empurrarEntradaTreino();
+});
+
+$("sair-confirmar").addEventListener("click", () => {
+  fecharConfirmSair();
+  if(entradaNoHistorico){
+    // botão ←: desfaz a entrada e troca a tela dentro do popstate
+    saindo = true;
+    history.back();
+    // rede de segurança caso o popstate não chegue
+    saindoTimer = setTimeout(() => {
+      if(saindo){ saindo = false; entradaNoHistorico = false; voltarParaLista(); }
+    }, 600);
+  }else{
+    // gesto de voltar: a entrada já foi removida, só fecha a tela
+    voltarParaLista();
+  }
 });
 
 /* ============================================================
    MODAL: ALTERAR PESO
    ============================================================ */
-const overlayPeso = document.getElementById("overlay-peso");
-const pesoInput = document.getElementById("peso-input");
-const pesoAtualLabel = document.getElementById("peso-atual-label");
+const overlayPeso = $("overlay-peso");
+const pesoInput = $("peso-input");
+const pesoAtualLabel = $("peso-atual-label");
 let exercicioEditando = null;
 
 function abrirEditarPeso(exercicioId){
-  const ex = treinoAtual.exercicios.find(e => e.id === exercicioId);
+  const ex = treinoAtual && treinoAtual.exercicios.find(e => e.id === exercicioId);
   if(!ex) return;
   exercicioEditando = ex;
   pesoAtualLabel.textContent = "Peso atual: " + ex.peso;
@@ -874,18 +897,20 @@ function fecharEditarPeso(){
   exercicioEditando = null;
 }
 
-document.getElementById("peso-cancelar").addEventListener("click", fecharEditarPeso);
-document.getElementById("peso-salvar").addEventListener("click", () => {
+$("peso-cancelar").addEventListener("click", fecharEditarPeso);
+$("peso-salvar").addEventListener("click", () => {
   const novoPeso = pesoInput.value.trim();
   if(novoPeso && exercicioEditando){
     exercicioEditando.peso = novoPeso;
     salvarPeso(exercicioEditando.id, novoPeso);
-    renderTreino();
+    // atualiza só o valor na tela (sem recriar a lista nem reiniciar os efeitos)
+    const alvo = exList.querySelector(`.ex-card[data-id="${exercicioEditando.id}"] .peso-valor`);
+    if(alvo) alvo.textContent = novoPeso;
   }
   fecharEditarPeso();
 });
 pesoInput.addEventListener("keydown", (e) => {
-  if(e.key === "Enter") document.getElementById("peso-salvar").click();
+  if(e.key === "Enter") $("peso-salvar").click();
 });
 </script>
 </body>
